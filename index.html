@@ -162,15 +162,15 @@ function s2Challenges(D){
    ["🛷","Sleigh Miles","25 miles this season",D.miles,25," mi"],
    ["⭐","Fifty & Festive","50 miles this season",D.miles,50," mi"],
    ["💯","Century Club","100 miles this season",D.miles,100," mi"],
-   ["📏","10K Long Run","A long run of 6.2 mi",D.longest,6.2," mi"],
-   ["🔟","Double Digits","A 10-mile run",D.longest,10," mi"],
-   ["👑","Peak Performer","Hit the 11-mile peak",D.longest,11," mi"],
+   ["📏","10K Long Run","One long run of 6.2 mi",D.longest,6.2," mi",1],
+   ["🔟","Double Digits","One run of 10 mi",D.longest,10," mi",1],
+   ["👑","Peak Performer","One run of 11 mi (the peak)",D.longest,11," mi",1],
    ["✅","Three for Three","Finish every planned run in 4 weeks",D.fullWeeks,4," wks"],
    ["🔗","Unbroken Chain","6 weeks in a row with 2+ runs",D.streak,6," wks"],
    ["🎆","Holiday Hustle","6 runs between Dec 20 and Jan 1",D.holiday,6," runs"],
    ["🧃","Fuel Rehearsal","Practice fueling on 3 runs of 6+ mi",D.fuel,3," runs"],
    ["🏰","Castle Gates","Finish 13.1 on Feb 28",D.race?1:0,1,""]
-  ].map(([icon,name,desc,have,goal,unit])=>({id:"c:"+name,icon,name,desc,have,goal,unit,done:have>=goal}));
+  ].map(([icon,name,desc,have,goal,unit,single])=>({id:"c:"+name,icon,name,desc,have,goal,unit,single:!!single,done:have>=goal}));
 }
 function s2Secrets(D){
   const rs=D.rs,on=d=>rs.some(r=>r.date===d),note=re=>rs.some(r=>re.test((r.notes||"")+" "+(r.workPace||"")));
@@ -232,7 +232,7 @@ function overviewHalf(){
     coach+=due.length?"Planned runs done in past weeks: <b>"+dueDone+"/"+due.length+"</b>. ":"";
     coach+=D.longest>=5&&D.fuel===0?"Start fuel practice on the 6.2 and tick the fuel box when you log it.":D.longest>=11?"Peak is done. Now it's about arriving rested.":"Keep the easy runs easy so the long run has legs.";}
   const ms=[[4,"4"],[6.2,"6.2"],[8,"8"],[10,"10"],[11,"11"]];
-  const chalHTML=ch.map(c=>'<div class="ch '+(c.done?"done":"todo")+'"><div class="bi">'+c.icon+'</div><div><div class="bn">'+c.name+(c.done?" ✓":"")+'</div><div class="bd">'+c.desc+'</div><div class="progress"><span style="width:'+pct(c.have,c.goal)+'%"></span></div><div class="pct">'+(c.done?"Earned":(Math.round(c.have*10)/10)+" / "+c.goal+c.unit)+'</div></div></div>').join("");
+  const chalHTML=ch.map(c=>'<div class="ch '+(c.done?"done":"todo")+'"><div class="bi">'+c.icon+'</div><div><div class="bn">'+c.name+(c.done?" ✓":"")+'</div><div class="bd">'+c.desc+'</div>'+(c.single&&!c.done?'<div class="pct">Single run, miles don\'t add up. Longest so far: '+(Math.round(c.have*10)/10)+c.unit+'</div>':'<div class="progress"><span style="width:'+pct(c.have,c.goal)+'%"></span></div><div class="pct">'+(c.done?"Earned":(Math.round(c.have*10)/10)+" / "+c.goal+c.unit)+'</div>')+'</div></div>').join("");
   const secHTML=sc.map(s=>s.done?'<div class="secret found"><div class="bi">'+s.icon+'</div><div class="bn">'+s.name+'</div><div class="bd">'+s.desc+'</div></div>':'<div class="secret wrapped"><div class="bi">🎁</div><div class="bn">Still wrapped</div></div>').join("");
   return hero("SEASON 2 • YOUR CASTLE MISSION","13.1 miles.<br>Finish happy.",D.race?"You did it. Castle Crasher status confirmed.":"No pace goals. Build the long run, keep everything else easy, and enjoy the party.",
      [[daysTo("2027-02-28"),"days to race"],[cw?"Week "+cw+" of 13":"Starts Nov 29","training block"],[D.longest.toFixed(1)+" mi","longest run"]],
